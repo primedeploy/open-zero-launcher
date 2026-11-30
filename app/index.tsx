@@ -10,6 +10,7 @@ import {
   LockAppsScreen,
   UnlockModal,
   DefaultLauncherModal,
+  WidgetsScreen,
 } from "../src/components";
 import { useLauncher, useNotifications } from "../src/controllers";
 import { InstalledApp } from "../src/types";
@@ -42,6 +43,7 @@ export const HomeScreen = () => {
   } = useLauncher();
   const { getNotificationCount } = useNotifications();
   const [showAllApps, setShowAllApps] = useState(false);
+  const [showWidgets, setShowWidgets] = useState(false);
   const [showLockApps, setShowLockApps] = useState(false);
   const [showAbout, setShowAbout] = useState(false);
   const [unlockModalVisible, setUnlockModalVisible] = useState(false);
@@ -176,13 +178,23 @@ export const HomeScreen = () => {
     PanResponder.create({
       onStartShouldSetPanResponder: () => true,
       onMoveShouldSetPanResponder: (_, gestureState) => {
-        return Math.abs(gestureState.dy) > 10;
+        return (
+          Math.abs(gestureState.dy) > 10 || Math.abs(gestureState.dx) > 10
+        );
       },
       onPanResponderGrant: (_, gestureState) => {
         startY.current = gestureState.y0;
       },
       onPanResponderRelease: (_, gestureState) => {
-        const { dy } = gestureState;
+        const { dx, dy } = gestureState;
+
+        // Swipe to the left opens the widgets page.
+        if (Math.abs(dx) > Math.abs(dy)) {
+          if (dx < -SWIPE_THRESHOLD) {
+            setShowWidgets(true);
+          }
+          return;
+        }
 
         if (!showAllApps && dy < -SWIPE_THRESHOLD) {
           setShowAllApps(true);
@@ -195,6 +207,10 @@ export const HomeScreen = () => {
 
   const handleBack = useCallback(() => {
     setShowAllApps(false);
+  }, []);
+
+  const handleBackFromWidgets = useCallback(() => {
+    setShowWidgets(false);
   }, []);
 
   const handleOpenAbout = useCallback(() => {
@@ -222,7 +238,7 @@ export const HomeScreen = () => {
   if (showAbout) {
     return (
       <View style={styles.container}>
-        <StatusBar barStyle="light-content" backgroundColor="#000000" />
+        <StatusBar barStyle="light-content" />
         <SafeAreaView style={styles.screen}>
           <AboutScreen onBack={handleBackFromAbout} />
         </SafeAreaView>
@@ -233,7 +249,7 @@ export const HomeScreen = () => {
   if (showLockApps) {
     return (
       <View style={styles.container}>
-        <StatusBar barStyle="light-content" backgroundColor="#000000" />
+        <StatusBar barStyle="light-content" />
         <SafeAreaView style={styles.screen}>
           <LockAppsScreen
             apps={installedApps}
@@ -244,10 +260,21 @@ export const HomeScreen = () => {
     );
   }
 
+  if (showWidgets) {
+    return (
+      <View style={styles.container}>
+        <StatusBar barStyle="light-content" />
+        <SafeAreaView style={styles.screen}>
+          <WidgetsScreen onBack={handleBackFromWidgets} />
+        </SafeAreaView>
+      </View>
+    );
+  }
+
   if (showAllApps) {
     return (
       <View style={styles.container}>
-        <StatusBar barStyle="light-content" backgroundColor="#000000" />
+        <StatusBar barStyle="light-content" />
         <SafeAreaView style={styles.screen}>
           <AppList
             apps={visibleInstalledApps}
@@ -284,7 +311,7 @@ export const HomeScreen = () => {
 
   return (
     <View style={styles.container} {...panResponder.panHandlers}>
-      <StatusBar barStyle="light-content" backgroundColor="#000000" />
+      <StatusBar barStyle="light-content" />
       <SafeAreaView style={styles.screen}>
         <View style={styles.homeContent}>
           <Clock />

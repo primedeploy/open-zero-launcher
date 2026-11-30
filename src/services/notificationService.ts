@@ -4,16 +4,19 @@ const { NotificationModule } = NativeModules;
 
 type NotificationCounts = Record<string, number>;
 type NotificationListener = (counts: NotificationCounts) => void;
+type NotificationEvents = {
+  onNotificationCountsChanged: [NotificationCounts];
+};
 
-let eventEmitter: NativeEventEmitter | null = null;
+let eventEmitter: NativeEventEmitter<NotificationEvents> | null = null;
 let listeners: NotificationListener[] = [];
 
-function getEventEmitter(): NativeEventEmitter | null {
+function getEventEmitter(): NativeEventEmitter<NotificationEvents> | null {
   if (Platform.OS !== "android" || !NotificationModule) {
     return null;
   }
   if (!eventEmitter) {
-    eventEmitter = new NativeEventEmitter(NotificationModule);
+    eventEmitter = new NativeEventEmitter<NotificationEvents>(NotificationModule);
   }
   return eventEmitter;
 }

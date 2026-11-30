@@ -2,14 +2,18 @@
   "expo": {
     "name": "Open Zero Launcher",
     "slug": "open-zero-launcher",
-    "version": "25.02.08",
+    "version": "26.30.11",
     "plugins": [
       "expo-router",
       "expo-sqlite",
       [
         "expo-location",
         {
-          "locationAlwaysAndWhenInUsePermission": "Allow Open Zero Launcher to use your location to show weather information."
+          "locationWhenInUsePermission": "Allow Open Zero Launcher to use your approximate location to show the weather for your city.",
+          "locationAlwaysAndWhenInUsePermission": false,
+          "locationAlwaysPermission": false,
+          "isAndroidBackgroundLocationEnabled": false,
+          "isAndroidForegroundServiceEnabled": false
         }
       ],
       [
@@ -25,12 +29,13 @@
           }
         }
       ],
-      "expo-asset"
+      "expo-asset",
+      "expo-status-bar",
+      "expo-font"
     ],
     "android": {
-      "newArchEnabled": true,
       "package": "com.primedeploy.openzerolauncher",
-      "versionCode": 250208,
+      "versionCode": 263011,
       "adaptiveIcon": {
         "foregroundImage": "./src/assets/images/icon.png",
         "backgroundColor": "#FFFFFF"
@@ -39,18 +44,23 @@
         "android.permission.INTERNET",
         "android.permission.QUERY_ALL_PACKAGES",
         "android.permission.ACCESS_COARSE_LOCATION",
-        "android.permission.ACCESS_FINE_LOCATION",
         "android.permission.RECEIVE_BOOT_COMPLETED",
-        "android.permission.VIBRATE",
         "android.permission.POST_NOTIFICATIONS",
         "android.permission.REQUEST_DELETE_PACKAGES"
       ],
+      "blockedPermissions": [
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.VIBRATE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ],
       "intentFilters": [
         {
-          "action": "android.intent.action.MAIN",
+          "action": "MAIN",
           "category": [
-            "android.intent.category.HOME",
-            "android.intent.category.DEFAULT"
+            "HOME",
+            "DEFAULT"
           ]
         }
       ]
@@ -61,7 +71,7 @@
         "projectId": "ef36e28d-0cd6-4935-9223-d600649f72c4"
       }
     },
-    "runtimeVersion": "25.02.08",
+    "runtimeVersion": "26.30.11",
     "updates": {
       "url": "https://u.expo.dev/ef36e28d-0cd6-4935-9223-d600649f72c4"
     },

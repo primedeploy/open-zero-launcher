@@ -1,57 +1,61 @@
 import { useState, useEffect } from "react";
-import * as Location from "expo-location";
 import { fetchWeather } from "../services/weatherService";
+import { useWeatherStore } from "../stores/weatherStore";
+import { WeatherCity } from "../types";
+
+const REFRESH_INTERVAL_MS = 30 * 60 * 1000;
 
 type WeatherState = {
+  city: WeatherCity | null;
+  isCityLoaded: boolean;
   temperature: number | null;
   isLoading: boolean;
 };
 
 export function useWeather(): WeatherState {
+  const city = useWeatherStore((state) => state.city);
+  const isCityLoaded = useWeatherStore((state) => state.isCityLoaded);
+  const loadCity = useWeatherStore((state) => state.loadCity);
   const [temperature, setTemperature] = useState<number | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
+    loadCity();
+  }, [loadCity]);
+
+  const latitude = city?.latitude;
+  const longitude = city?.longitude;
+
+  useEffect(() => {
+    setTemperature(null);
+
+    if (latitude === undefined || longitude === undefined) {
+      setIsLoading(false);
+      return;
+    }
+
     let isMounted = true;
 
-    async function getWeather() {
-      try {
-        const { status } = await Location.requestForegroundPermissionsAsync();
-
-        if (status !== "granted") {
-          setIsLoading(false);
-          return;
-        }
-
-        const location = await Location.getCurrentPositionAsync({
-          accuracy: Location.Accuracy.Low,
-        });
-
-        const temp = await fetchWeather(
-          location.coords.latitude,
-          location.coords.longitude,
-        );
-
-        if (isMounted) {
-          setTemperature(temp);
-          setIsLoading(false);
-        }
-      } catch {
-        if (isMounted) {
-          setIsLoading(false);
-        }
+    async function getWeather(lat: number, lon: number) {
+      setIsLoading(true);
+      const temp = await fetchWeather(lat, lon);
+      if (isMounted) {
+        setTemperature(temp);
+        setIsLoading(false);
       }
     }
 
-    getWeather();
-
-    const interval = setInterval(getWeather, 30 * 60 * 1000);
+    getWeather(latitude, longitude);
+    const interval = setInterval(
+      () => getWeather(latitude, longitude),
+      REFRESH_INTERVAL_MS,
+    );
 
     return () => {
       isMounted = false;
       clearInterval(interval);
     };
-  }, []);
+  }, [latitude, longitude]);
 
-  return { temperature, isLoading };
+  return { city, isCityLoaded, temperature, isLoading };
 }

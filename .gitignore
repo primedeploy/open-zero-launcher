@@ -37,3 +37,28 @@ yarn-error.*
 
 # iOS folder
 ios/
+
+# graft's local graph cache — regenerable, not committed (run `graft build`).
+/graft/
+
+#IA
+/.agent/
+agent.md
+/.cursor/
+.cursorrules
+/.claude/
+.clauderules
+.cursorignore
+.cursorhistory
+.cursorignore
+.cursorhistory
+CLAUDE.md
+/.grok/
+.grokrules
+.grokignore
+.grokhistory
+.grokignore
+GROK.md
+mcp.json   
+/graft/
+.trail

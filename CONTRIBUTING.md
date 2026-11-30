@@ -33,10 +33,9 @@ Please be respectful and constructive in all interactions. We are committed to p
 
 Make sure you have the following installed:
 
-- **Node.js** (LTS version recommended)
-- **npm** or **yarn**
-- **Expo CLI** (`npm install -g expo-cli`)
-- **Android Studio** (for Android emulator and builds)
+- **Node.js** 22.13+, 24 or 26 (LTS recommended)
+- **Yarn** 1.22 — the project's package manager (`corepack enable` or `npm install -g yarn`)
+- **JDK 17** and **Android Studio** (for Android emulator and builds)
 - **Git**
 
 ### Development Setup
@@ -55,25 +54,25 @@ Make sure you have the following installed:
 3. **Install dependencies**
 
    ```bash
-   npm install
+   yarn install
    ```
 
 4. **Start the development server**
 
    ```bash
-   npm start
+   yarn start
    ```
 
 5. **Run on Android**
 
    ```bash
-   npm run android
+   yarn android
    ```
 
 6. **Run tests**
 
    ```bash
-   npm test
+   yarn test
    ```
 
 ---
@@ -174,7 +173,7 @@ test: add unit tests for storageService
 
 ## Pull Request Process
 
-1. Ensure your code builds and all tests pass (`npm test`).
+1. Ensure your code builds and all tests pass (`yarn test`).
 2. Update documentation if your change affects it.
 3. Provide a clear and concise PR description:
    - **What** was changed and **why**.
@@ -208,7 +207,7 @@ test: add unit tests for storageService
 - We use **Jest** with **@testing-library/react-native**.
 - Run all tests:
   ```bash
-  npm test
+  yarn test
   ```
 - When adding new features, include corresponding unit tests.
 - When fixing bugs, add a test that reproduces the issue.

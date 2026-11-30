@@ -19,7 +19,7 @@ export const AboutScreen = ({ onBack }: AboutScreenProps) => {
   const buildNumber = Constants.expoConfig?.android?.versionCode || 1;
 
   function handleOpenWebsite() {
-    Linking.openURL("https://primedeploy.com");
+    Linking.openURL("https:// ");
   }
 
   return (

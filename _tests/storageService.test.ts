@@ -1,9 +1,17 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { checkFirstLaunch, setFirstLaunchComplete } from '../src/services/storageService';
+import {
+  checkFirstLaunch,
+  setFirstLaunchComplete,
+  getSavedWidgetPages,
+  LEGACY_WIDGETS_STORAGE_KEY,
+  WIDGET_PAGES_STORAGE_KEY,
+} from '../src/services/storageService';
+import { HomeWidget } from '../src/types';
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
   getItem: jest.fn(),
   setItem: jest.fn(),
+  removeItem: jest.fn(),
 }));
 
 const mockAsyncStorage = AsyncStorage as jest.Mocked<typeof AsyncStorage>;
@@ -59,6 +67,89 @@ describe('storageService', () => {
       mockAsyncStorage.setItem.mockRejectedValue(new Error('Storage error'));
 
       await expect(setFirstLaunchComplete()).resolves.not.toThrow();
+    });
+  });
+
+  describe('getSavedWidgetPages', () => {
+    const clock: HomeWidget = {
+      appWidgetId: 7,
+      provider: 'com.clock/.Widget',
+      label: 'Clock',
+      heightDp: 96,
+    };
+    const calendar: HomeWidget = {
+      appWidgetId: 8,
+      provider: 'com.calendar/.Widget',
+      label: 'Calendar',
+      heightDp: 192,
+    };
+
+    function rememberStorage() {
+      const memory = new Map<string, string>();
+      mockAsyncStorage.getItem.mockImplementation(async (key: string) => memory.get(key) ?? null);
+      mockAsyncStorage.setItem.mockImplementation(async (key: string, value: string) => {
+        memory.set(key, value);
+      });
+      mockAsyncStorage.removeItem.mockImplementation(async (key: string) => {
+        memory.delete(key);
+      });
+      return memory;
+    }
+
+    it('starts with one empty page when nothing is saved', async () => {
+      mockAsyncStorage.getItem.mockResolvedValue(null);
+
+      const pages = await getSavedWidgetPages();
+
+      expect(pages).toHaveLength(1);
+      expect(pages[0].widgets).toEqual([]);
+      expect(pages[0].id.length).toBeGreaterThan(0);
+      expect(mockAsyncStorage.setItem).toHaveBeenCalledWith(
+        WIDGET_PAGES_STORAGE_KEY,
+        JSON.stringify(pages),
+      );
+      expect(mockAsyncStorage.removeItem).not.toHaveBeenCalled();
+    });
+
+    it('turns the legacy list into page 1 and stops using the old key', async () => {
+      const memory = rememberStorage();
+      memory.set(LEGACY_WIDGETS_STORAGE_KEY, JSON.stringify([clock, { label: 'broken' }, calendar]));
+
+      const first = await getSavedWidgetPages();
+      const second = await getSavedWidgetPages();
+
+      expect(first).toHaveLength(1);
+      expect(first[0].widgets).toEqual([clock, calendar]);
+      expect(second).toEqual(first);
+      expect(memory.has(LEGACY_WIDGETS_STORAGE_KEY)).toBe(false);
+      expect(JSON.parse(memory.get(WIDGET_PAGES_STORAGE_KEY) ?? '[]')).toEqual(first);
+    });
+
+    it('keeps an already saved set of pages and does not merge the old key again', async () => {
+      const saved = [{ id: 'page-a', widgets: [clock] }];
+      mockAsyncStorage.getItem.mockImplementation(async (key: string) => {
+        if (key === WIDGET_PAGES_STORAGE_KEY) return JSON.stringify(saved);
+        if (key === LEGACY_WIDGETS_STORAGE_KEY) return JSON.stringify([calendar]);
+        return null;
+      });
+
+      const pages = await getSavedWidgetPages();
+
+      expect(pages).toEqual(saved);
+      expect(mockAsyncStorage.removeItem).toHaveBeenCalledWith(LEGACY_WIDGETS_STORAGE_KEY);
+      expect(mockAsyncStorage.setItem).not.toHaveBeenCalled();
+    });
+
+    it('keeps the legacy key when the new key cannot be saved', async () => {
+      mockAsyncStorage.getItem.mockImplementation(async (key: string) =>
+        key === LEGACY_WIDGETS_STORAGE_KEY ? JSON.stringify([clock]) : null,
+      );
+      mockAsyncStorage.setItem.mockRejectedValue(new Error('full'));
+
+      const pages = await getSavedWidgetPages();
+
+      expect(pages[0].widgets).toEqual([clock]);
+      expect(mockAsyncStorage.removeItem).not.toHaveBeenCalled();
     });
   });
 });

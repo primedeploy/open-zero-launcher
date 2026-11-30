@@ -10,3 +10,6 @@ export { AboutScreen } from "./AboutScreen";
 export { LockAppsScreen } from "./LockAppsScreen";
 export { UnlockModal } from "./UnlockModal";
 export { DefaultLauncherModal } from "./DefaultLauncherModal";
+export { CityPickerModal } from "./CityPickerModal";
+export { WidgetsScreen } from "./WidgetsScreen";
+export { WidgetPickerModal } from "./WidgetPickerModal";

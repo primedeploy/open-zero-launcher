@@ -24,3 +24,29 @@ export type LauncherState = {
   mostUsedApps: InstalledApp[];
   isLoading: boolean;
 };
+
+export type WeatherCity = {
+  id: number;
+  name: string;
+  region: string | null;
+  country: string | null;
+  latitude: number;
+  longitude: number;
+};
+
+/** Columns a widget takes on the 2-column widgets page. */
+export type WidgetSpan = 1 | 2;
+
+export type HomeWidget = {
+  appWidgetId: number;
+  provider: string;
+  label: string;
+  heightDp: number;
+  /** Missing in widgets saved before resizing existed: treated as 2. */
+  span?: WidgetSpan;
+};
+
+export type WidgetPage = {
+  id: string;
+  widgets: HomeWidget[];
+};

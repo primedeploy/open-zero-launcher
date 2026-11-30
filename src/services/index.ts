@@ -31,7 +31,7 @@ export {
   isAppLocked,
   SYSTEM_LOCKED_PACKAGES,
 } from "./databaseService";
-export { fetchWeather } from "./weatherService";
+export { fetchWeather, searchCities, formatCityLabel } from "./weatherService";
 export {
   isNotificationAccessEnabled,
   openNotificationAccessSettings,
@@ -39,4 +39,12 @@ export {
   refreshNotifications,
   addNotificationListener,
 } from "./notificationService";
-export { checkFirstLaunch, setFirstLaunchComplete } from "./storageService";
+export {
+  checkFirstLaunch,
+  setFirstLaunchComplete,
+  getWeatherCity,
+  setWeatherCity,
+  clearWeatherCity,
+  getSavedWidgetPages,
+  saveWidgetPages,
+} from "./storageService";

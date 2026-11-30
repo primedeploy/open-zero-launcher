@@ -18,12 +18,12 @@ Pull requests are welcome. You will be fully credited for your contributions.
 
 ### Testing
 - Unit tests are located in `_tests/` folder.
-- Run `npm test` to execute all tests.
+- Run `yarn test` to execute all tests.
 
 ### Build and Development
-- Run `npm start` to start the development server.
-- Run `npm run android` to build for Android.
-- Run `npm test` to run unit tests.
+- Run `yarn start` to start the development server.
+- Run `yarn android` to build for Android.
+- Run `yarn test` to run unit tests.
 - Use EAS for production builds: `eas build --platform android`.
 
 ## Features
@@ -31,8 +31,9 @@ Pull requests are welcome. You will be fully credited for your contributions.
 - Full app list with alphabetical sorting.
 - App locking functionality.
 - Notification badges.
-- Weather information.
+- Weather for a city you search for, or for your approximate location on request (location is read once, only when you tap "Use my current location").
 - Customizable app hiding.
+- Widgets page: swipe left on the home screen to add Android widgets from your installed apps.
 
 ## Architecture
 - **Framework**: Expo with React Native.
