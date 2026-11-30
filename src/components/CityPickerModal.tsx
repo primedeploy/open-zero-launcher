@@ -127,7 +127,7 @@ export const CityPickerModal = ({
     if (status === "error") {
       return (
         <Text style={[styles.statusText, styles.errorText]}>
-          Couldn't search. Check your connection and try again.
+          {"Couldn't search. Check your connection and try again."}
         </Text>
       );
     }

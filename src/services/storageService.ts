@@ -3,6 +3,9 @@ import { HomeWidget, WeatherCity, WidgetPage } from "../types";
 
 const FIRST_LAUNCH_KEY = "@open_fast_launcher:first_launch_complete";
 const WEATHER_CITY_KEY = "@open_fast_launcher:weather_city";
+const OTA_RESTART_PENDING_KEY = "@open_fast_launcher:ota_restart_pending";
+const PLAY_UPDATE_PROMPTED_BOOT_KEY = "@open_fast_launcher:play_update_prompted_boot";
+const PLAY_UPDATE_CHECKED_BOOT_KEY = "@open_fast_launcher:play_update_checked_boot";
 export const LEGACY_WIDGETS_STORAGE_KEY = "@open_fast_launcher:widgets";
 export const WIDGET_PAGES_STORAGE_KEY = "@open_fast_launcher:widget_pages";
 
@@ -168,4 +171,46 @@ export async function getSavedWidgetPages(): Promise<WidgetPage[]> {
 
 export async function saveWidgetPages(pages: readonly WidgetPage[]): Promise<void> {
   await writeWidgetPages(pages);
+}
+
+export async function getOtaRestartPending(): Promise<boolean> {
+  return (await readItem(OTA_RESTART_PENDING_KEY)) === "1";
+}
+
+export async function markOtaRestartPending(): Promise<void> {
+  try {
+    await AsyncStorage.setItem(OTA_RESTART_PENDING_KEY, "1");
+  } catch {}
+}
+
+export async function clearOtaRestartPending(): Promise<void> {
+  try {
+    await AsyncStorage.removeItem(OTA_RESTART_PENDING_KEY);
+  } catch {}
+}
+
+export async function getPlayUpdatePromptedBootId(): Promise<string | null> {
+  return readItem(PLAY_UPDATE_PROMPTED_BOOT_KEY);
+}
+
+export async function setPlayUpdatePromptedBootId(bootId: string): Promise<void> {
+  try {
+    await AsyncStorage.setItem(PLAY_UPDATE_PROMPTED_BOOT_KEY, bootId);
+  } catch {}
+}
+
+export async function clearPlayUpdatePromptedBootId(): Promise<void> {
+  try {
+    await AsyncStorage.removeItem(PLAY_UPDATE_PROMPTED_BOOT_KEY);
+  } catch {}
+}
+
+export async function getPlayUpdateCheckedBootId(): Promise<string | null> {
+  return readItem(PLAY_UPDATE_CHECKED_BOOT_KEY);
+}
+
+export async function setPlayUpdateCheckedBootId(bootId: string): Promise<void> {
+  try {
+    await AsyncStorage.setItem(PLAY_UPDATE_CHECKED_BOOT_KEY, bootId);
+  } catch {}
 }

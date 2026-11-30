@@ -48,3 +48,8 @@ export {
   getSavedWidgetPages,
   saveWidgetPages,
 } from "./storageService";
+export { applyAvailableOtaUpdate } from "./otaUpdateService";
+export {
+  resolvePlayUpdatePrompt,
+  openPlayStoreListing,
+} from "./playUpdateService";

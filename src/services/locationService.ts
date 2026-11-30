@@ -39,7 +39,7 @@ async function getPosition(): Promise<Location.LocationObject> {
   }
   return withTimeout(
     Location.getCurrentPositionAsync({
-      accuracy: Location.LocationAccuracy.Low,
+      accuracy: Location.Accuracy.Low,
     }),
     POSITION_TIMEOUT_MS,
   );

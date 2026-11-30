@@ -1,8 +1,0 @@
-{
-  "name": "widget-host",
-  "version": "1.0.0",
-  "description": "Hosts Android home screen widgets (AppWidgets) for Open Zero Launcher",
-  "main": "index.ts",
-  "private": true,
-  "license": "MIT"
-}

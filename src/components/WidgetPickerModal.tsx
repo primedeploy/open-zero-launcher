@@ -103,7 +103,7 @@ export const WidgetPickerModal = ({
     if (status === "error") {
       return (
         <Text style={[styles.statusText, styles.errorText]}>
-          Couldn't load the widgets installed on this phone.
+          {"Couldn't load the widgets installed on this phone."}
         </Text>
       );
     }

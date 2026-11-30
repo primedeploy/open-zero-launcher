@@ -3,6 +3,14 @@ import {
   checkFirstLaunch,
   setFirstLaunchComplete,
   getSavedWidgetPages,
+  getOtaRestartPending,
+  markOtaRestartPending,
+  clearOtaRestartPending,
+  getPlayUpdatePromptedBootId,
+  setPlayUpdatePromptedBootId,
+  clearPlayUpdatePromptedBootId,
+  getPlayUpdateCheckedBootId,
+  setPlayUpdateCheckedBootId,
   LEGACY_WIDGETS_STORAGE_KEY,
   WIDGET_PAGES_STORAGE_KEY,
 } from '../src/services/storageService';
@@ -150,6 +158,55 @@ describe('storageService', () => {
 
       expect(pages[0].widgets).toEqual([clock]);
       expect(mockAsyncStorage.removeItem).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('update flags', () => {
+    it('remembers an OTA restart until it is cleared', async () => {
+      mockAsyncStorage.getItem.mockResolvedValueOnce(null).mockResolvedValueOnce('1');
+
+      expect(await getOtaRestartPending()).toBe(false);
+      await markOtaRestartPending();
+      expect(mockAsyncStorage.setItem).toHaveBeenCalledWith(
+        '@open_fast_launcher:ota_restart_pending',
+        '1',
+      );
+      expect(await getOtaRestartPending()).toBe(true);
+
+      await clearOtaRestartPending();
+      expect(mockAsyncStorage.removeItem).toHaveBeenCalledWith(
+        '@open_fast_launcher:ota_restart_pending',
+      );
+    });
+
+    it('stores the Play boot ids and ignores storage failures', async () => {
+      mockAsyncStorage.getItem.mockImplementation(async (key: string) => {
+        if (key === '@open_fast_launcher:play_update_prompted_boot') return '9';
+        if (key === '@open_fast_launcher:play_update_checked_boot') return '4';
+        return null;
+      });
+
+      expect(await getPlayUpdatePromptedBootId()).toBe('9');
+      expect(await getPlayUpdateCheckedBootId()).toBe('4');
+
+      await setPlayUpdatePromptedBootId('9');
+      await setPlayUpdateCheckedBootId('4');
+      expect(mockAsyncStorage.setItem).toHaveBeenCalledWith(
+        '@open_fast_launcher:play_update_prompted_boot',
+        '9',
+      );
+      expect(mockAsyncStorage.setItem).toHaveBeenCalledWith(
+        '@open_fast_launcher:play_update_checked_boot',
+        '4',
+      );
+
+      mockAsyncStorage.setItem.mockRejectedValue(new Error('full'));
+      mockAsyncStorage.removeItem.mockRejectedValue(new Error('full'));
+      await expect(setPlayUpdatePromptedBootId('9')).resolves.toBeUndefined();
+      await expect(setPlayUpdateCheckedBootId('4')).resolves.toBeUndefined();
+      await expect(clearPlayUpdatePromptedBootId()).resolves.toBeUndefined();
+      await expect(markOtaRestartPending()).resolves.toBeUndefined();
+      await expect(clearOtaRestartPending()).resolves.toBeUndefined();
     });
   });
 });

@@ -5,7 +5,7 @@ import {
 } from "../src/services/locationService";
 
 jest.mock("expo-location", () => ({
-  LocationAccuracy: { Low: 2 },
+  Accuracy: { Low: 2 },
   requestForegroundPermissionsAsync: jest.fn(),
   hasServicesEnabledAsync: jest.fn(),
   getLastKnownPositionAsync: jest.fn(),
@@ -62,7 +62,7 @@ describe("getCurrentCity", () => {
       },
     });
     expect(mocked.getCurrentPositionAsync).toHaveBeenCalledWith({
-      accuracy: Location.LocationAccuracy.Low,
+      accuracy: Location.Accuracy.Low,
     });
   });
 

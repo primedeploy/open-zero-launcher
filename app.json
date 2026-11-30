@@ -73,7 +73,8 @@
     },
     "runtimeVersion": "26.30.11",
     "updates": {
-      "url": "https://u.expo.dev/ef36e28d-0cd6-4935-9223-d600649f72c4"
+      "url": "https://u.expo.dev/ef36e28d-0cd6-4935-9223-d600649f72c4",
+      "checkAutomatically": "ON_ERROR_RECOVERY"
     },
     "ios": {
       "bundleIdentifier": "com.primedeploy.openzerolauncher"
