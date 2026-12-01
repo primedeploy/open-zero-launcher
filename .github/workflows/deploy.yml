@@ -23,9 +23,6 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Dependabot scan
-        uses: advanced-security/component-detection-dependency-submission-action@v0.2.1
-
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
@@ -45,15 +42,40 @@ jobs:
           key: ${{ runner.os }}-yarn-${{ hashFiles('**/yarn.lock') }}
           restore-keys: ${{ runner.os }}-yarn-
 
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: Reject console.log and console.info
+        run: |
+          if git grep -nE 'console\.(log|info)[[:space:]]*\(' -- .; then
+            echo "Remove console.log and console.info before publishing."
+            exit 1
+          fi
+
+      - name: Reject hardcoded secrets
+        run: |
+          version=8.30.1
+          archive="gitleaks_${version}_linux_x64.tar.gz"
+          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${version}/${archive}" -o "/tmp/${archive}"
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  /tmp/${archive}" | sha256sum -c
+          tar -xzf "/tmp/${archive}" -C /tmp gitleaks
+          mkdir -p /tmp/secret-scan
+          git archive HEAD | tar -x -C /tmp/secret-scan
+          /tmp/gitleaks detect --source /tmp/secret-scan --no-git --redact --exit-code 1
+
+      - name: Format code
+        continue-on-error: true
+        run: yarn prettier --write src app modules _tests scripts
+
+      - name: Dependabot scan
+        uses: advanced-security/component-detection-dependency-submission-action@v0.2.1
+
       - name: Setup Expo
         uses: expo/expo-github-action@v7
         with:
           expo-version: latest
           eas-version: latest
           token: ${{ secrets.EXPO_TOKEN }}
-
-      - name: Install dependencies
-        run: yarn install --frozen-lockfile
 
       - name: Lint
         run: yarn lint
