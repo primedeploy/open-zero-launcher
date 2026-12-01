@@ -15,7 +15,13 @@ import { InstalledApp, AppShortcut } from "../types";
 import { AppContextMenu } from "./AppContextMenu";
 import { Toast } from "./Toast";
 import { NotificationBadge } from "./NotificationBadge";
-import { getAppShortcuts, launchShortcut } from "../services";
+import {
+  getAppShortcuts,
+  launchShortcut,
+  checkForUserUpdate,
+  openPlayStoreListing,
+} from "../services";
+import { PlayUpdateModal } from "./PlayUpdateModal";
 import { wp, hp, fp } from "../utils";
 
 type AppListProps = {
@@ -69,7 +75,9 @@ export const AppList = ({
   const [toastVisible, setToastVisible] = useState(false);
   const [shortcuts, setShortcuts] = useState<AppShortcut[]>([]);
   const [searchFocused, setSearchFocused] = useState(false);
+  const [playUpdateVisible, setPlayUpdateVisible] = useState(false);
   const flatListRef = useRef<FlatList<SectionData>>(null);
+  const checkingUpdate = useRef(false);
 
   function isFavorite(packageName: string): boolean {
     return favoriteApps.some((app) => app.packageName === packageName);
@@ -204,6 +212,12 @@ export const AppList = ({
     });
     sections.push({
       type: "feature",
+      featureId: "update",
+      featureLabel: "Update",
+      featureIcon: "cloud-download-outline",
+    });
+    sections.push({
+      type: "feature",
       featureId: "about",
       featureLabel: "About",
       featureIcon: "information-circle-outline",
@@ -237,11 +251,42 @@ export const AppList = ({
     }
   }
 
+  function showToast(message: string) {
+    setToastMessage(message);
+    setToastVisible(true);
+  }
+
+  async function handleUpdatePress() {
+    if (checkingUpdate.current) return;
+    checkingUpdate.current = true;
+    try {
+      const result = await checkForUserUpdate();
+      if (result === "play") {
+        setPlayUpdateVisible(true);
+      } else if (result === "current") {
+        showToast("This version is up to date.");
+      } else if (result === "failed") {
+        showToast("Couldn't check for updates.");
+      }
+    } finally {
+      checkingUpdate.current = false;
+    }
+  }
+
+  async function handleOpenPlayStore() {
+    setPlayUpdateVisible(false);
+    try {
+      await openPlayStoreListing();
+    } catch {}
+  }
+
   function handleFeaturePress(featureId: string) {
     if (featureId === "lock-apps") {
       onOpenLockApps();
     } else if (featureId === "visit-repo") {
       Linking.openURL("https://github.com/primedeploy/open-zero-launcher");
+    } else if (featureId === "update") {
+      void handleUpdatePress();
     } else if (featureId === "about") {
       onOpenAbout();
     }
@@ -387,6 +432,11 @@ export const AppList = ({
         appName={selectedApp?.label ?? ""}
         shortcuts={shortcuts}
         onShortcutPress={handleShortcutPress}
+      />
+      <PlayUpdateModal
+        visible={playUpdateVisible}
+        onUpdate={handleOpenPlayStore}
+        onCancel={() => setPlayUpdateVisible(false)}
       />
       <Toast message={toastMessage} visible={toastVisible} onHide={hideToast} />
     </View>

@@ -51,5 +51,6 @@ export {
 export { applyAvailableOtaUpdate } from "./otaUpdateService";
 export {
   resolvePlayUpdatePrompt,
+  checkForUserUpdate,
   openPlayStoreListing,
 } from "./playUpdateService";

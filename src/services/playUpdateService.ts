@@ -1,6 +1,7 @@
 import { Linking, Platform } from "react-native";
 import * as Application from "expo-application";
 import { getBootId, isPlayUpdateAvailable } from "../../modules/play-update";
+import { applyAvailableOtaUpdate } from "./otaUpdateService";
 import {
   clearOtaRestartPending,
   clearPlayUpdatePromptedBootId,
@@ -83,6 +84,20 @@ export async function resolvePlayUpdatePrompt(): Promise<boolean> {
 
   await setPlayUpdatePromptedBootId(bootId);
   return true;
+}
+
+export type UserUpdateResult = "ota" | "play" | "current" | "failed";
+
+export async function checkForUserUpdate(
+  dev?: boolean,
+): Promise<UserUpdateResult> {
+  if (await applyAvailableOtaUpdate(dev)) return "ota";
+  try {
+    return (await isPlayUpdateAvailable()) ? "play" : "current";
+  } catch (error) {
+    console.error("Play update check failed:", error);
+    return "failed";
+  }
 }
 
 export async function openPlayStoreListing(): Promise<void> {

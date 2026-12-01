@@ -13,6 +13,10 @@ export function getInstalledApps(): Promise<InstalledApp[]> {
     return Promise.resolve([]);
   }
 
+  if (!InstalledApps) {
+    return Promise.reject(new Error("InstalledApps native module is not linked"));
+  }
+
   return InstalledApps.getInstalledApps();
 }
 

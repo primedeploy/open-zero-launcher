@@ -5,6 +5,7 @@ import { Linking, Platform } from "react-native";
 import { getBootId, isPlayUpdateAvailable } from "../modules/play-update";
 import { applyAvailableOtaUpdate } from "../src/services/otaUpdateService";
 import {
+  checkForUserUpdate,
   openPlayStoreListing,
   resolvePlayUpdatePrompt,
   shouldCheckPlayThisLaunch,
@@ -35,7 +36,12 @@ jest.mock("../modules/play-update", () => ({
   isPlayUpdateAvailable: jest.fn(),
 }));
 
-const mockUpdates = Updates as jest.Mocked<typeof Updates>;
+const mockUpdates = Updates as jest.Mocked<
+  Omit<typeof Updates, "isEnabled" | "isEmergencyLaunch">
+> & {
+  isEnabled: boolean;
+  isEmergencyLaunch: boolean;
+};
 const mockStorage = AsyncStorage as jest.Mocked<typeof AsyncStorage>;
 const mockBootId = getBootId as jest.MockedFunction<typeof getBootId>;
 const mockPlayUpdate = isPlayUpdateAvailable as jest.MockedFunction<
@@ -298,5 +304,57 @@ describe("startup updates", () => {
         `https://play.google.com/store/apps/details?id=${packageId}`,
       );
     });
+  });
+});
+
+describe("checkForUserUpdate", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockUpdates.isEnabled = true;
+    mockUpdates.isEmergencyLaunch = false;
+    mockStorage.getItem.mockResolvedValue(null);
+    mockStorage.setItem.mockResolvedValue(undefined);
+    mockStorage.removeItem.mockResolvedValue(undefined);
+  });
+
+  it("downloads the OTA update and does not ask Play", async () => {
+    mockUpdates.checkForUpdateAsync.mockResolvedValue({
+      isAvailable: true,
+    } as Awaited<ReturnType<typeof Updates.checkForUpdateAsync>>);
+    mockUpdates.fetchUpdateAsync.mockResolvedValue({
+      isNew: true,
+    } as Awaited<ReturnType<typeof Updates.fetchUpdateAsync>>);
+    mockUpdates.reloadAsync.mockResolvedValue(undefined);
+
+    await expect(checkForUserUpdate(false)).resolves.toBe("ota");
+    expect(mockUpdates.reloadAsync).toHaveBeenCalled();
+    expect(mockPlayUpdate).not.toHaveBeenCalled();
+  });
+
+  it("offers the Play Store when there is no OTA update", async () => {
+    mockUpdates.checkForUpdateAsync.mockResolvedValue({
+      isAvailable: false,
+    } as Awaited<ReturnType<typeof Updates.checkForUpdateAsync>>);
+    mockPlayUpdate.mockResolvedValue(true);
+
+    await expect(checkForUserUpdate(false)).resolves.toBe("play");
+  });
+
+  it("reports the installed version as current when nothing is newer", async () => {
+    mockUpdates.checkForUpdateAsync.mockResolvedValue({
+      isAvailable: false,
+    } as Awaited<ReturnType<typeof Updates.checkForUpdateAsync>>);
+    mockPlayUpdate.mockResolvedValue(false);
+
+    await expect(checkForUserUpdate(false)).resolves.toBe("current");
+  });
+
+  it("reports a failed check when Play cannot be reached", async () => {
+    mockUpdates.checkForUpdateAsync.mockResolvedValue({
+      isAvailable: false,
+    } as Awaited<ReturnType<typeof Updates.checkForUpdateAsync>>);
+    mockPlayUpdate.mockRejectedValue(new Error("play unavailable"));
+
+    await expect(checkForUserUpdate(false)).resolves.toBe("failed");
   });
 });

@@ -1,0 +1,8 @@
+{
+  "name": "play-update",
+  "version": "1.0.0",
+  "description": "Checks Google Play for a newer Open Zero Launcher build",
+  "main": "index.ts",
+  "private": true,
+  "license": "MIT"
+}

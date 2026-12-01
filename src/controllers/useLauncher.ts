@@ -62,7 +62,8 @@ export function useLauncher() {
         }
       }
       setMostUsedApps(favorites);
-    } catch {
+    } catch (error) {
+      console.error("Failed to load installed apps:", error);
     } finally {
       setIsLoading(false);
     }
