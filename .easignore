@@ -1,0 +1,159 @@
+# EAS uses this file instead of .gitignore, including the nested
+# android/.gitignore and ios/.gitignore. Those rules are repeated here.
+
+# dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Native secrets and generated signing files
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# Metro
+.metro-health-check*
+
+# debug
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# macOS
+.DS_Store
+*.pem
+
+# local env files
+.env*.local
+.env
+
+# typescript
+*.tsbuildinfo
+
+# graft's local graph cache
+/graft/
+
+# local tooling
+.claude
+.grok
+.serena
+.gemini
+.codeium
+.dev*
+.trail
+AGENTS.md
+/CLAUDE.md
+GROK.md
+SERENA.md
+GEMINI.md
+CODEIUM.md
+
+# Android build output (android/.gitignore)
+android/**/build/
+android/**/.cxx/
+android/.gradle/
+android/.kotlin/
+android/local.properties
+android/.idea/
+android/**/*.iml
+android/**/*.hprof
+android/gradle/gradle-daemon-jvm.properties
+android/app/src/main/java/inline/
+android/**/*.jsbundle
+
+# iOS build output (ios/.gitignore). Pods are installed on the builder.
+ios/Pods/
+ios/build/
+ios/**/xcuserdata/
+ios/**/*.xcuserstate
+ios/**/*.xccheckout
+ios/**/*.moved-aside
+ios/**/DerivedData/
+ios/**/*.hmap
+ios/**/*.ipa
+ios/**/*.pbxuser
+!ios/**/default.pbxuser
+ios/**/*.mode1v3
+!ios/**/default.mode1v3
+ios/**/*.mode2v3
+!ios/**/default.mode2v3
+ios/**/*.perspectivev3
+!ios/**/default.perspectivev3
+ios/**/project.xcworkspace
+ios/.xcode.env.local
+ios/**/*.jsbundle
+
+# Not read by Metro or the native projects
+docs/
+.github/
+*.md
+src/assets/lessons/
+
+
+# IA files
+.dev*
+AGENTS.md
+/CLAUDE.md
+GROK.md
+SERENA.md
+GEMINI.md
+CODEIUM.md
+DESIGN.md
+ARCHITECTURE.md
+TECHNICAL.md
+USER_STORY.md
+*.md
+PROJECT_PLAN.md
+.idea/
+.vscode/
+.cursor/
+.cursorrules/
+.cursorrules.md
+.cursorrules.txt
+.cursorrules.yml
+.cursorrules.yaml
+.cursorrules.json
+.cursorrules.jsonc
+.cursorrules.json5
+.cursorrules.jsonld
+.agents/
+.claude/
+.grok/
+.serena/
+.gemini/
+.codeium/
+.design/
+.architecture/
+.technical/
+.user_story/
+.project_plan/
+.trail
+
+# Build output
+.docs/
+.github/
+.web-build/
+.expo/
+.expo-env.d.ts
+.expo-env.d.ts.backup
+.expo-env.d.ts.backup.2
+.expo-env.d.ts.backup.3
+.expo-env.d.ts.backup.4
+.expo-env.d.ts.backup.5
+.expo-env.d.ts.backup.6
+.expo-env.d.ts.backup.7
+.expo-env.d.ts.backup.8
+.expo-env.d.ts.backup.9
+.docs/
+/test/
+/tests/
+/_tests_/
+/_test_/
+/_tests_/

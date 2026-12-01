@@ -35,7 +35,7 @@
     ],
     "android": {
       "package": "com.primedeploy.openzerolauncher",
-      "versionCode": 263011,
+      "versionCode": 263012,
       "adaptiveIcon": {
         "foregroundImage": "./src/assets/images/icon.png",
         "backgroundColor": "#FFFFFF"

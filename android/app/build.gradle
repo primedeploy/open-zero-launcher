@@ -92,7 +92,7 @@ android {
         applicationId 'com.primedeploy.openzerolauncher'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 263011
+        versionCode 263012
         versionName "26.30.11"
 
         buildConfigField "String", "REACT_NATIVE_RELEASE_LEVEL", "\"${findProperty('reactNativeReleaseLevel') ?: 'stable'}\""
