@@ -53,12 +53,9 @@ export const WidgetsScreen = ({ onBack }: WidgetsScreenProps) => {
   const pageIndexRef = useRef(pageIndex);
   const pageCountRef = useRef(pages.length);
   pageIndexRef.current = pageIndex;
-  // One past the last stored page is the add/delete screen, reached by swiping left.
   const hasPageActions = isWidgetHostAvailable && isLoaded && pages.length > 0;
   pageCountRef.current = hasPageActions ? pages.length + 1 : pages.length;
   const isManagingPages = hasPageActions && pageIndex >= pages.length;
-  // Set when the current touch started on a widget: swipes there belong to
-  // the widget (lists, carousels), not to changing pages.
   const touchStartedOnWidget = useRef(false);
   const page = pages[pageIndex] ?? null;
   const widgets = page?.widgets ?? [];
@@ -120,9 +117,6 @@ export const WidgetsScreen = ({ onBack }: WidgetsScreenProps) => {
     return () => subscription.remove();
   }, []);
 
-  // Horizontal swipes change pages. Past the last page, a left swipe opens
-  // add and delete. Captures only clearly horizontal swipes that did not start
-  // on a widget, so scrolling and widget gestures keep working.
   const panResponder = useRef(
     PanResponder.create({
       onMoveShouldSetPanResponderCapture: (_, { dx, dy }) =>
@@ -163,7 +157,6 @@ export const WidgetsScreen = ({ onBack }: WidgetsScreenProps) => {
     const index = pages.findIndex((page) => page.id === pageId);
     if (index < 0 || pages.length <= 1) return;
     const staying = pageIndexRef.current >= pages.length;
-    // Move first so deleting the open page does not land on the add/delete screen.
     if (!staying) setPageIndex(index > 0 ? index - 1 : 0);
     const nextIndex = await deletePage(pageId);
     if (nextIndex === null) return;

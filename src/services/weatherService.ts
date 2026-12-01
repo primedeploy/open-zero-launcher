@@ -45,11 +45,6 @@ export async function fetchWeather(
   }
 }
 
-/**
- * Searches cities by name using the Open-Meteo geocoding API.
- * Returns null when the request fails, so the UI can tell
- * "no results" apart from "network error".
- */
 export async function searchCities(
   query: string,
 ): Promise<WeatherCity[] | null> {

@@ -18,14 +18,12 @@ type WidgetStore = {
   loadWidgets: () => Promise<void>;
   addWidget: (pageId: string, widget: HomeWidget) => Promise<void>;
   removeWidget: (appWidgetId: number) => Promise<void>;
-  /** Moves a widget one place up (-1) or down (+1) inside its page. */
   moveWidget: (appWidgetId: number, direction: -1 | 1) => Promise<void>;
   resizeWidget: (
     appWidgetId: number,
     size: { heightDp?: number; span?: WidgetSpan },
   ) => Promise<void>;
   addPage: () => Promise<number>;
-  /** Returns the page index to show, or null when the page cannot be deleted. */
   deletePage: (pageId: string) => Promise<number | null>;
 };
 

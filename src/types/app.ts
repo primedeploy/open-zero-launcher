@@ -34,7 +34,6 @@ export type WeatherCity = {
   longitude: number;
 };
 
-/** Columns a widget takes on the 2-column widgets page. */
 export type WidgetSpan = 1 | 2;
 
 export type HomeWidget = {
@@ -42,7 +41,6 @@ export type HomeWidget = {
   provider: string;
   label: string;
   heightDp: number;
-  /** Missing in widgets saved before resizing existed: treated as 2. */
   span?: WidgetSpan;
 };
 
